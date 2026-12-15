@@ -18,7 +18,8 @@ export default function App(){
  const filtered=useMemo(()=>processes.filter(p=>(p.title+" "+p.code+" "+p.area_name).toLowerCase().includes(search.toLowerCase())),[processes,search]);
  const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),3500);};
  const submit=async()=>{try{if(modal==="process")await api("/api/processes",{method:"POST",body:JSON.stringify(form)});if(modal==="task")await api("/api/tasks",{method:"POST",body:JSON.stringify(form)});if(modal==="occurrence")await api("/api/occurrences",{method:"POST",body:JSON.stringify(form)});setModal(null);setForm({});await refresh();notify("Registro salvo.");}catch(e){notify(e instanceof Error?e.message:"Não foi possível salvar.");}};
- const nav=[["inicio","Visão geral",LayoutDashboard],["processos","Processos",Workflow],["tarefas","Tarefas",ClipboardList],["ocorrencias","Ocorrências",ShieldAlert],["documentacao","Documentação",BookOpen]];
+ type NavItem = [string, string, React.ComponentType<{size?: number}>];
+ const nav: NavItem[]=[["inicio","Visão geral",LayoutDashboard],["processos","Processos",Workflow],["tarefas","Tarefas",ClipboardList],["ocorrencias","Ocorrências",ShieldAlert],["documentacao","Documentação",BookOpen]];
  const title=nav.find(n=>n[0]===section)?.[1]||"Visão geral";
  const open=(kind:"process"|"task"|"occurrence")=>{setForm({});setModal(kind);};
  const stats=[{label:"Processos mapeados",value:processes.length,icon:Workflow},{label:"Tarefas em aberto",value:tasks.filter(t=>t.status!=="concluida").length,icon:ClipboardList},{label:"Ocorrências abertas",value:occurrences.filter(o=>o.status==="aberta").length,icon:ShieldAlert},{label:"Áreas cadastradas",value:areas.length,icon:Gauge}];
