@@ -1,0 +1,18 @@
+name = "sigp-biblioteca"
+main = "worker/index.ts"
+compatibility_date = "2026-12-15"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sigp-biblioteca"
+database_id = "PREENCHER_APOS_CRIAR_O_D1"
+migrations_dir = "migrations"
+
+[vars]
+APP_ENV = "development"
