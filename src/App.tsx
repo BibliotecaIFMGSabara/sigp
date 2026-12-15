@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType, type HTMLInputTypeAttribute } from "react";
 import { BookOpen, ClipboardList, FileText, Gauge, LayoutDashboard, Menu, Plus, Search, ShieldAlert, Workflow, X, CheckCircle2, Clock3, CircleDot } from "lucide-react";
 type Process = {id:string;code:string;title:string;area_id:string;area_name:string;objective:string;owner:string;status:string;criticality:string};
 type Area = {id:string;name:string};
@@ -18,7 +18,7 @@ export default function App(){
  const filtered=useMemo(()=>processes.filter(p=>(p.title+" "+p.code+" "+p.area_name).toLowerCase().includes(search.toLowerCase())),[processes,search]);
  const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),3500);};
  const submit=async()=>{try{if(modal==="process")await api("/api/processes",{method:"POST",body:JSON.stringify(form)});if(modal==="task")await api("/api/tasks",{method:"POST",body:JSON.stringify(form)});if(modal==="occurrence")await api("/api/occurrences",{method:"POST",body:JSON.stringify(form)});setModal(null);setForm({});await refresh();notify("Registro salvo.");}catch(e){notify(e instanceof Error?e.message:"Não foi possível salvar.");}};
- type NavItem = [string, string, React.ComponentType<{size?: number}>];
+ type NavItem = [string, string, ComponentType<{size?: number}>];
  const nav: NavItem[]=[["inicio","Visão geral",LayoutDashboard],["processos","Processos",Workflow],["tarefas","Tarefas",ClipboardList],["ocorrencias","Ocorrências",ShieldAlert],["documentacao","Documentação",BookOpen]];
  const title=nav.find(n=>n[0]===section)?.[1]||"Visão geral";
  const open=(kind:"process"|"task"|"occurrence")=>{setForm({});setModal(kind);};
@@ -51,5 +51,5 @@ export default function App(){
  </div>;
 }
 function ProcessList({items}:{items:Process[]}){return <div className="process-list">{items.map(p=><article className="process-card" key={p.id}><div className="process-symbol"><Workflow size={20}/></div><div className="process-main"><div className="process-meta">{p.code} · {p.area_name}</div><strong>{p.title}</strong><p>{p.objective||"Objetivo ainda não descrito."}</p><small>Responsável: {p.owner||"A definir"}</small></div><span className="status-tag">{p.status}</span></article>)}{!items.length&&<Empty text="Nenhum processo encontrado."/>}</div>}
-function Field({label,name,value,set,required=false,type="text",select}:{label:string;name:string;value:string;set:(v:string)=>void;required?:boolean;type?:string;select?:{value:string;label:string}[]}){return <label className="field"><span>{label}</span>{select?<select name={name} value={value} onChange={e=>set(e.target.value)} required={required}><option value="">Selecione...</option>{select.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:<input name={name} type={type} value={value} onChange={e=>set(e.target.value)} required={required}/>}</label>}
+function Field({label,name,value,set,required=false,type="text",select}:{label:string;name:string;value:string;set:(v:string)=>void;required?:boolean;type?:HTMLInputTypeAttribute;select?:{value:string;label:string}[]}){return <label className="field"><span>{label}</span>{select?<select name={name} value={value} onChange={e=>set(e.target.value)} required={required}><option value="">Selecione...</option>{select.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:<input name={name} type={type} value={value} onChange={e=>set(e.target.value)} required={required}/>}</label>}
 function Empty({text}:{text:string}){return <div className="empty"><CircleDot size={22}/><span>{text}</span></div>}
