@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ComponentType, type HTMLInputTypeAttribute } from "react";
-import { BookOpen, ClipboardList, FileText, Gauge, LayoutDashboard, Menu, Plus, Search, ShieldAlert, Workflow, X, CheckCircle2, Clock3, CircleDot } from "lucide-react";
+import { useEffect, useMemo, useState, type HTMLInputTypeAttribute } from "react";
+import { BookOpen, ClipboardList, FileText, Gauge, LayoutDashboard, Menu, Plus, Search, ShieldAlert, Workflow, X, CheckCircle2, Clock3, CircleDot, type LucideIcon } from "lucide-react";
 type Process = {id:string;code:string;title:string;area_id:string;area_name:string;objective:string;owner:string;status:string;criticality:string};
 type Area = {id:string;name:string};
 type Task = {id:string;title:string;responsible:string;due_date:string|null;status:string;priority:string;process_title:string|null};
@@ -18,14 +18,14 @@ export default function App(){
  const filtered=useMemo(()=>processes.filter(p=>(p.title+" "+p.code+" "+p.area_name).toLowerCase().includes(search.toLowerCase())),[processes,search]);
  const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),3500);};
  const submit=async()=>{try{if(modal==="process")await api("/api/processes",{method:"POST",body:JSON.stringify(form)});if(modal==="task")await api("/api/tasks",{method:"POST",body:JSON.stringify(form)});if(modal==="occurrence")await api("/api/occurrences",{method:"POST",body:JSON.stringify(form)});setModal(null);setForm({});await refresh();notify("Registro salvo.");}catch(e){notify(e instanceof Error?e.message:"Não foi possível salvar.");}};
- type NavItem = [string, string, ComponentType<{size?: number}>];
+ type NavItem = [string, string, LucideIcon];
  const nav: NavItem[]=[["inicio","Visão geral",LayoutDashboard],["processos","Processos",Workflow],["tarefas","Tarefas",ClipboardList],["ocorrencias","Ocorrências",ShieldAlert],["documentacao","Documentação",BookOpen]];
  const title=nav.find(n=>n[0]===section)?.[1]||"Visão geral";
  const open=(kind:"process"|"task"|"occurrence")=>{setForm({});setModal(kind);};
  const stats=[{label:"Processos mapeados",value:processes.length,icon:Workflow},{label:"Tarefas em aberto",value:tasks.filter(t=>t.status!=="concluida").length,icon:ClipboardList},{label:"Ocorrências abertas",value:occurrences.filter(o=>o.status==="aberta").length,icon:ShieldAlert},{label:"Áreas cadastradas",value:areas.length,icon:Gauge}];
  return <div className="app-shell">
   <aside className={mobileOpen?"sidebar mobile-visible":"sidebar"}><div className="brand"><div className="brand-mark">S</div><div><strong>SIGP</strong><small>Biblioteca IFMG Sabará</small></div><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
-   <div className="nav-caption">GESTÃO DA BIBLIOTECA</div>{nav.map(([id,label,Icon])=><button key={id as string} className={section===id?"nav-item active":"nav-item"} onClick={()=>{setSection(id as string);setMobileOpen(false);}}><Icon size={18}/>{label as string}</button>)}
+   <div className="nav-caption">GESTÃO DA BIBLIOTECA</div>{nav.map(([id,label,Icon])=><button key={id} className={section===id?"nav-item active":"nav-item"} onClick={()=>{setSection(id);setMobileOpen(false);}}><Icon size={18}/>{label}</button>)}
    <div className="sidebar-bottom"><span className={online?"status-dot online":"status-dot"}></span><span>{online?"API conectada":"Modo demonstração"}</span><small>Versão inicial · 0.1.0</small></div>
   </aside>
   {mobileOpen&&<button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Fechar menu"/>}
