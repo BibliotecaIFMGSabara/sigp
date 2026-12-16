@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SIGP — Biblioteca IFMG Sabará",
+  "short_name": "SIGP",
+  "description": "Base de conhecimento e gestão de processos da Biblioteca do IFMG Campus Sabará.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#174b3a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/sigp.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
